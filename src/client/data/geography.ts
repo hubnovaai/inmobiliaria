@@ -18,3 +18,8 @@ export const CR_GEOGRAPHY = {
 export const LANGUAGES = ["Español", "Inglés", "Alemán", "Francés"];
 export const PROPERTY_TYPES = ["Casa Luxury", "Penthouse Premium", "Apartamento Moderno", "Terreno Residencial", "Local Comercial", "Quinta/Finca"];
 export const OPERATIONS = ["Venta Elite", "Renta Corporate", "Alquiler Vacacional"];
+export const AMENITIES = [
+  "Piscina", "Jardín", "Terraza", "Gimnasio", "Seguridad 24/7", 
+  "Elevador", "Cuarto de servicio", "Bodega", "Azotea", 
+  "Área de Juegos", "Permite Mascotas", "Amueblado", "Aire Acondicionado"
+];

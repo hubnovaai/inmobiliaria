@@ -22,3 +22,7 @@ VALUES (
     'form_options', 
     '{"property_types": ["Casa", "Departamento", "Terreno", "Penthouse"], "amenities": ["Alberca", "Jardín", "Seguridad 24h", "Gimnasio", "Terraza", "Balcón", "Cuarto de Servicio"]}'::jsonb
 ) ON CONFLICT (key) DO NOTHING;
+
+-- Índices para maximizar el rendimiento
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_settings_key ON settings(key);
