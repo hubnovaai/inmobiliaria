@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { CR_GEOGRAPHY } from '../data/geography';
+import { CR_GEOGRAPHY, PROPERTY_TYPES, OPERATIONS } from '../data/geography';
 
 const PropertyForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
@@ -30,16 +30,15 @@ const PropertyForm: React.FC = () => {
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-300 px-2">Tipo de Activo</label>
                 <select className="w-full bg-slate-50 border-none rounded-[24px] px-6 py-5 font-black text-slate-700 focus:ring-8 focus:ring-primary-500/10 transition-all appearance-none cursor-pointer">
-                  <option value="Casa Luxury">Casa Luxury</option>
-                  <option value="Penthouse Premium">Penthouse Premium</option>
-                  <option value="Terreno Residencial">Terreno Residencial</option>
+                  <option value="">Seleccionar...</option>
+                  {PROPERTY_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-300 px-2">Operación</label>
                 <select className="w-full bg-slate-50 border-none rounded-[24px] px-6 py-5 font-black text-slate-700 focus:ring-8 focus:ring-primary-500/10 transition-all appearance-none cursor-pointer">
-                  <option value="Venta Elite">Venta Elite</option>
-                  <option value="Renta Corporate">Renta Corporate</option>
+                  <option value="">Seleccionar...</option>
+                  {OPERATIONS.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
             </div>

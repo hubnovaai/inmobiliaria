@@ -18,12 +18,16 @@ const Dashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
         {[
-          { label: 'Mi Cartera', value: '24', detail: 'Activos en Gestión', color: 'primary' },
-          { label: 'Visitas', value: '8', detail: 'Programadas Hoy', color: 'emerald' },
-          { label: 'Leads', value: '12', detail: 'Clientes Potenciales', color: 'rose' }
+          { label: 'Mi Cartera', value: '24', detail: 'Activos en Gestión', color: 'primary', path: '/propiedades' },
+          { label: 'Visitas', value: '8', detail: 'Programadas Hoy', color: 'emerald', path: '#' },
+          { label: 'Leads', value: '12', detail: 'Clientes Potenciales', color: 'rose', path: '#' }
         ].map((stat, i) => (
-          <div key={i} className="glass p-8 rounded-[40px] shadow-sm hover:shadow-xl transition-all border border-white/50 bg-white/30 backdrop-blur-3xl group">
-             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4 block group-hover:text-primary-600 transition-colors uppercase uppercase">{stat.label}</span>
+          <div 
+            key={i} 
+            onClick={() => stat.path !== '#' && navigate(stat.path)}
+            className={`glass p-8 rounded-[40px] shadow-sm hover:shadow-xl transition-all border border-white/50 bg-white/30 backdrop-blur-3xl group ${stat.path !== '#' ? 'cursor-pointer' : ''}`}
+          >
+             <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4 block group-hover:text-primary-600 transition-colors uppercase">{stat.label}</span>
              <h2 className="text-5xl font-black text-slate-900 group-hover:scale-105 transition-transform origin-left">{stat.value}</h2>
              <p className="text-sm text-slate-400 font-black mt-2 uppercase tracking-widest">{stat.detail}</p>
           </div>

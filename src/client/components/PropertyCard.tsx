@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface PropertyCardProps {
   id: string;
@@ -10,7 +11,8 @@ interface PropertyCardProps {
   features: string[];
 }
 
-const PropertyCard: React.FC<PropertyCardProps> = ({ title, price, location, image, status, features }) => {
+const PropertyCard: React.FC<PropertyCardProps> = ({ id, title, price, location, image, status, features }) => {
+  const navigate = useNavigate();
   const statusColors = {
     ACTIVA: 'bg-emerald-500 text-white',
     PENDIENTE: 'bg-primary-600 text-white',
@@ -40,10 +42,16 @@ const PropertyCard: React.FC<PropertyCardProps> = ({ title, price, location, ima
           {features?.map((f, i) => <span key={i} className="flex items-center gap-2">{f}</span>)}
         </div>
         <div className="mt-8 flex gap-3">
-          <button className="flex-1 bg-primary-600 text-white font-black py-4 rounded-3xl hover:bg-primary-700 transition-all shadow-xl shadow-primary-500/20 active:scale-[0.97]">
+          <button 
+            onClick={() => navigate(`/propiedad/${id}`)}
+            className="flex-1 bg-primary-600 text-white font-black py-4 rounded-3xl hover:bg-primary-700 transition-all shadow-xl shadow-primary-500/20 active:scale-[0.97]"
+          >
             Ver Detalles
           </button>
-          <button className="p-4 bg-slate-50 rounded-3xl text-slate-400 hover:bg-slate-100 transition-all active:scale-[0.97]">
+          <button 
+            onClick={() => navigate(`/admin/propiedad/editar/${id}`)}
+            className="p-4 bg-slate-50 rounded-3xl text-slate-400 hover:bg-slate-100 transition-all active:scale-[0.97]"
+          >
             ✏️
           </button>
         </div>

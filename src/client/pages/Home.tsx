@@ -7,7 +7,15 @@ const Home: React.FC = () => {
       {/* Hero Section */}
       <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-slate-950">
-           <img src="/assets/villa.png" className="w-full h-full object-cover opacity-40 filter grayscale scale-110 hover:scale-100 transition-transform duration-[10s]" alt="Hero" />
+           <img 
+             src="/assets/villa.png" 
+             className="w-full h-full object-cover opacity-40 filter grayscale scale-110 hover:scale-100 transition-transform duration-[10s]" 
+             alt="Hero" 
+             onError={(e) => {
+               (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2075&auto=format&fit=crop';
+               (e.target as HTMLImageElement).className += ' opacity-20';
+             }}
+           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/20 to-white" />
         
@@ -29,7 +37,14 @@ const Home: React.FC = () => {
          <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
             <div className="relative">
                <div className="aspect-square rounded-[64px] overflow-hidden shadow-2xl rotate-2">
-                  <img src="/assets/residencia.png" className="w-full h-full object-cover grayscale" alt="Experience" />
+                  <img 
+                    src="/assets/residencia.png" 
+                    className="w-full h-full object-cover grayscale" 
+                    alt="Experience" 
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop';
+                    }}
+                  />
                </div>
                <div className="absolute -bottom-10 -right-10 bg-slate-950 text-white p-12 rounded-[48px] shadow-2xl border border-primary-600/20 max-w-xs md:-rotate-2">
                   <span className="text-primary-600 text-5xl font-serif block mb-4">“</span>

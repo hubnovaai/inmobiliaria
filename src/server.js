@@ -37,6 +37,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // ─── ARCHIVOS ESTÁTICOS ───────────────────────────────────────────────────────
 // Servimos la carpeta public/dist donde Vite deposita el build
 app.use(express.static(path.join(__dirname, '..', 'public', 'dist')));
+// Fallback para servir activos de la careta 'public' directamente en desarrollo
+app.use('/assets', express.static(path.join(__dirname, '..', 'public', 'assets')));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.use('/outputs', express.static(path.join(__dirname, '..', 'outputs')));
 
@@ -73,7 +75,9 @@ app.use((err, _req, res, _next) => {
 const pool = require('./db');
 
 app.listen(PORT, '0.0.0.0', async () => {
-  console.log(`✅ ListaPro corriendo en http://0.0.0.0:${PORT}`);
+  console.log(`\n🚀 SERVIDOR INMOBILIARIA ACTIVO — PORT: ${PORT}`);
+  console.log(`📡 API & BACKEND: http://localhost:${PORT}`);
+  console.log(`✨ FRONTEND (Vite Dev): http://localhost:5173\n`);
   console.log(`   Entorno: ${process.env.NODE_ENV || 'development'}`);
   
   try {

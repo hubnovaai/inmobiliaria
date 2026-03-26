@@ -52,10 +52,10 @@ const Properties: React.FC = () => {
              />
              {/* Admin Overlay Actions */}
              <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0 z-20">
-                <button title="Descargar PDF" className="w-10 h-10 bg-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-primary-600 hover:text-slate-950 transition-all">📄</button>
-                <button title="Generar Post RRSS" className="w-10 h-10 bg-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-primary-600 hover:text-slate-950 transition-all">📱</button>
+                <button onClick={() => alert('Generando PDF Maestro... (Próximamente)')} title="Descargar PDF" className="w-10 h-10 bg-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-primary-600 hover:text-slate-950 transition-all">📄</button>
+                <button onClick={() => alert('Creando Narrativa para RRSS con AI... (Próximamente)')} title="Generar Post RRSS" className="w-10 h-10 bg-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-primary-600 hover:text-slate-950 transition-all">📱</button>
                 <button onClick={() => navigate(`/admin/propiedad/editar/${prop.id}`)} title="Editar" className="w-10 h-10 bg-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-primary-600 hover:text-slate-950 transition-all">✏️</button>
-                <button title="Eliminar" className="w-10 h-10 bg-rose-500 text-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-rose-600 transition-all">🗑️</button>
+                <button onClick={() => confirm('¿Está seguro de eliminar este activo de la cartera?') && alert('Eliminando...')} title="Eliminar" className="w-10 h-10 bg-rose-500 text-white shadow-2xl rounded-xl flex items-center justify-center text-lg hover:bg-rose-600 transition-all">🗑️</button>
              </div>
              {/* Status Badge */}
              <div className="absolute top-4 left-4 z-20">
