@@ -12,8 +12,10 @@ const Home: React.FC = () => {
              className="w-full h-full object-cover opacity-40 filter grayscale scale-110 hover:scale-100 transition-transform duration-[10s]" 
              alt="Hero" 
              onError={(e) => {
-               (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2075&auto=format&fit=crop';
-               (e.target as HTMLImageElement).className += ' opacity-20';
+               const target = e.target as HTMLImageElement;
+               target.onerror = null; 
+               target.src = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2075&auto=format&fit=crop';
+               target.className += ' opacity-20';
              }}
            />
         </div>
@@ -42,7 +44,9 @@ const Home: React.FC = () => {
                     className="w-full h-full object-cover grayscale" 
                     alt="Experience" 
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop';
+                      const target = e.target as HTMLImageElement;
+                      target.onerror = null;
+                      target.src = 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop';
                     }}
                   />
                </div>

@@ -74,7 +74,7 @@ app.use((err, _req, res, _next) => {
 // ─── ARRANQUE ─────────────────────────────────────────────────────────────────
 const pool = require('./db');
 
-app.listen(PORT, '0.0.0.0', async () => {
+app.listen(PORT, async () => {
   console.log(`\n🚀 SERVIDOR INMOBILIARIA ACTIVO — PORT: ${PORT}`);
   console.log(`📡 API & BACKEND: http://localhost:${PORT}`);
   console.log(`✨ FRONTEND (Vite Dev): http://localhost:5173\n`);
