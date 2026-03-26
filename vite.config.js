@@ -11,6 +11,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'src/client/style.css')
+      },
+      output: {
+        assetFileNames: "[name][extname]"
       }
     }
   },

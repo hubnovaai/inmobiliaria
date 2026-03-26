@@ -15,33 +15,33 @@ async function generatePropertyContent(data) {
     ? data.amenidades.join(', ')
     : 'Sin amenidades adicionales especificadas';
 
-  const systemPrompt = `Eres un copywriter especialista en bienes raíces mexicano.
+  const systemPrompt = `Eres un copywriter especialista en bienes raíces.
 Tu trabajo es crear textos profesionales, atractivos y orientados a la venta para agencias inmobiliarias.
-Usa terminología del mercado mexicano (MXN, colonias, fraccionamientos).
-Sé conciso, persuasivo y destaca los beneficios más relevantes.
+Sé conciso, persuasivo y destaca los beneficios.
 Responde SIEMPRE en formato JSON válido con las claves: descripcion, instagram, puntos_clave.`;
 
   const userPrompt = `Genera el contenido de marketing para esta propiedad:
 
 DATOS:
 - Tipo: ${data.tipo_propiedad} en ${data.operacion}
-- Ubicación: ${data.ubicacion}
-- Precio: $${data.precio} MXN
+- Ubicación: ${data.ubicacion}, ${data.ciudad_estado}
+- Precio USD: $${data.precio_usd}
+- Precio CRC: ₡${data.precio_crc || 'No especificado'}
 - Recámaras: ${data.recamaras}
 - Baños: ${data.banos}
 - M² terreno: ${data.metros_terreno}
 - M² construcción: ${data.metros_construccion}
 - Estacionamientos: ${data.estacionamientos}
 - Amenidades: ${amenidadesStr}
-- Notas adicionales: ${data.descripcion_extra}
-- Agente: ${data.nombre_agente}
+- Perfil del Agente: ${data.descripcion_extra}
+- Nombre Agente: ${data.nombre_agente}
 
 ENTREGA:
-1. "descripcion": Descripción profesional (150-200 palabras) para portal inmobiliario. Destaca características únicas.
-2. "instagram": Copy para post de Instagram (máx 200 palabras). Usa emojis, hashtags relevantes de México (#BienesRaices #Inmobiliaria #${data.ubicacion.split(',')[0].replace(/\s+/g, '')}) y un CTA claro.
-3. "puntos_clave": Array de 5 bullets cortos (máx 8 palabras c/u) para una ficha rápida.
+1. "descripcion": Descripción profesional (150-200 palabras) para portal inmobiliario. Destaca características únicas y finaliza nombrando al agente y su experiencia.
+2. "instagram": Copy para post de Instagram (máx 150 palabras). Usa emojis, llamadas a la acción directas hacia el agente y hashtags relevantes de bienes raíces en México (#BienesRaices #Inmobiliaria #${data.ciudad_estado.split(',')[0].replace(/\s+/g, '')} #Mexico).
+3. "puntos_clave": Array de 5 bullets relámpago (máx 8 palabras c/u) para un escaneo rápido del comprador.
 
-Responde SOLO con el JSON, sin markdown, sin explicaciones.`;
+Responde SOLO con el JSON, sin codificación markdown adicional.`;
 
   try {
     const response = await client.chat.completions.create({
@@ -68,14 +68,14 @@ Responde SOLO con el JSON, sin markdown, sin explicaciones.`;
     console.error('[OPENAI ERROR]', err.message);
     // Fallback si falla la API
     return {
-      descripcion:  `${data.tipo_propiedad} en ${data.operacion} ubicado en ${data.ubicacion}. Precio: $${data.precio} MXN. ${data.recamaras} recámaras, ${data.banos} baños. Contacta al agente para más información.`,
-      instagram:    `🏠 ${data.tipo_propiedad} en ${data.operacion}\n📍 ${data.ubicacion}\n💰 $${data.precio} MXN\n🛏 ${data.recamaras} rec. | 🚿 ${data.banos} baños\n📞 Contáctanos: ${data.telefono_agente}\n#BienesRaices #Inmobiliaria #Mexico`,
+      descripcion:  `${data.tipo_propiedad} en ${data.operacion} ubicado en ${data.ubicacion}, ${data.ciudad_estado}. Precio: $${data.precio_usd} USD. ${data.recamaras} recámaras. Contacta a ${data.nombre_agente} para conocer tu próximo hogar.`,
+      instagram:    `🏠 ${data.tipo_propiedad} en ${data.operacion}\n📍 ${data.ubicacion}\n💰 $${data.precio_usd} USD\n🛏 ${data.recamaras} rec. | 🚿 ${data.banos} baños\n📞 Contáctanos: ${data.telefono_agente}\n#BienesRaices #Inmobiliaria #Mexico`,
       puntos_clave: [
         `${data.recamaras} recámaras y ${data.banos} baños`,
-        `${data.metros_construccion} m² de construcción`,
-        `${data.estacionamientos} lugar(es) de estacionamiento`,
-        `Ubicado en ${data.ubicacion}`,
-        `Precio: $${data.precio} MXN`,
+        `${data.metros_terreno} m² de terreno`,
+        `${data.estacionamientos} estacionamientos`,
+        `Ubicado en ${data.ciudad_estado}`,
+        `Precio: $${data.precio_usd} USD`,
       ],
     };
   }
