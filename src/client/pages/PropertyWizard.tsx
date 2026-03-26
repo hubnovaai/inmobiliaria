@@ -150,11 +150,23 @@ const PropertyWizard: React.FC = () => {
                 <div className="grid grid-cols-2 gap-6">
                    <div className="space-y-3">
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Tipo de Propiedad</label>
-                      <select className="w-full bg-slate-100/50 border-none rounded-[20px] px-6 py-5 font-black text-slate-700"> {PROPERTY_TYPES.map(t => <option key={t}>{t}</option>)} </select>
+                      <select 
+                        value={formData.tipo}
+                        onChange={(e) => setFormData({...formData, tipo: e.target.value})}
+                        className="w-full bg-slate-100/50 border-none rounded-[20px] px-6 py-5 font-black text-slate-700"
+                      > 
+                        {PROPERTY_TYPES.map(t => <option key={t} value={t}>{t}</option>)} 
+                      </select>
                    </div>
                    <div className="space-y-3">
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Operación</label>
-                      <select className="w-full bg-slate-100/50 border-none rounded-[20px] px-6 py-5 font-black text-slate-700"> {OPERATIONS.map(o => <option key={o}>{o}</option>)} </select>
+                      <select 
+                        value={formData.operacion}
+                        onChange={(e) => setFormData({...formData, operacion: e.target.value})}
+                        className="w-full bg-slate-100/50 border-none rounded-[20px] px-6 py-5 font-black text-slate-700"
+                      > 
+                        {OPERATIONS.map(o => <option key={o} value={o}>{o}</option>)} 
+                      </select>
                    </div>
                 </div>
                 <div className="space-y-3">
@@ -168,19 +180,33 @@ const PropertyWizard: React.FC = () => {
                 <div className="grid grid-cols-3 gap-3 md:gap-4">
                    <div className="space-y-3">
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Provincia</label>
-                      <select className="w-full bg-slate-100/50 border-none rounded-[20px] p-4 font-black text-[9px] md:text-xs text-slate-700" onChange={(e) => setFormData({...formData, provincia: e.target.value, canton: '', distrito: ''})}>
+                      <select 
+                        value={formData.provincia}
+                        className="w-full bg-slate-100/50 border-none rounded-[20px] p-4 font-black text-[9px] md:text-xs text-slate-700" 
+                        onChange={(e) => setFormData({...formData, provincia: e.target.value, canton: '', distrito: ''})}
+                      >
                         <option value="">Prov...</option> {Object.keys(CR_GEOGRAPHY).map(p => <option key={p} value={p}>{p}</option>)}
                       </select>
                    </div>
                    <div className="space-y-3">
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Cantón</label>
-                      <select className="w-full bg-slate-100/50 border-none rounded-[20px] p-4 font-black text-[9px] md:text-xs text-slate-700" disabled={!formData.provincia} onChange={(e) => setFormData({...formData, canton: e.target.value, distrito: ''})}>
+                      <select 
+                        value={formData.canton}
+                        className="w-full bg-slate-100/50 border-none rounded-[20px] p-4 font-black text-[9px] md:text-xs text-slate-700" 
+                        disabled={!formData.provincia} 
+                        onChange={(e) => setFormData({...formData, canton: e.target.value, distrito: ''})}
+                      >
                          <option value="">Cant...</option> {formData.provincia && Object.keys((CR_GEOGRAPHY as any)[formData.provincia]).map((c: string) => <option key={c} value={c}>{c}</option>)}
                       </select>
                    </div>
                    <div className="space-y-3">
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Distrito</label>
-                      <select className="w-full bg-slate-100/50 border-none rounded-[20px] p-4 font-black text-[9px] md:text-xs text-slate-700" disabled={!formData.canton}>
+                      <select 
+                        value={formData.distrito}
+                        onChange={(e) => setFormData({...formData, distrito: e.target.value})}
+                        className="w-full bg-slate-100/50 border-none rounded-[20px] p-4 font-black text-[9px] md:text-xs text-slate-700" 
+                        disabled={!formData.canton}
+                      >
                         <option value="">Dist...</option> {formData.canton && (CR_GEOGRAPHY as any)[formData.provincia][formData.canton].map((d: string) => <option key={d} value={d}>{d}</option>)}
                       </select>
                    </div>
@@ -196,7 +222,13 @@ const PropertyWizard: React.FC = () => {
                  </div>
                  <div className="space-y-3">
                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-2">Dirección Exacta</label>
-                   <input type="text" placeholder="Ej: 200m Norte de..." className="w-full bg-slate-950 text-white border-none rounded-[24px] px-8 py-5 font-bold focus:ring-4 focus:ring-primary-600/20" />
+                   <input 
+                     type="text" 
+                     value={formData.direccion}
+                     onChange={(e) => setFormData({...formData, direccion: e.target.value})}
+                     placeholder="Ej: 200m Norte de..." 
+                     className="w-full bg-slate-950 text-white border-none rounded-[24px] px-8 py-5 font-bold focus:ring-4 focus:ring-primary-600/20" 
+                   />
                 </div>
              </div>
           </div>
@@ -225,15 +257,20 @@ const PropertyWizard: React.FC = () => {
 
              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { label: 'Habitaciones', icon: '🛏️' },
-                  { label: 'Baños', icon: '🛀' },
-                  { label: 'Niveles', icon: '🏢' },
-                  { label: 'Parqueos', icon: '🚗' },
+                  { label: 'Habitaciones', icon: '🛏️', key: 'habitaciones' },
+                  { label: 'Baños', icon: '🛀', key: 'banos' },
+                  { label: 'Niveles', icon: '🏢', key: 'niveles' },
+                  { label: 'Parqueos', icon: '🚗', key: 'parqueos' },
                 ].map((item, i) => (
                    <div key={i} className="glass p-5 rounded-[24px] text-center border-white/40 hover:bg-slate-950 group transition-all duration-300">
                       <span className="text-xl block mb-2">{item.icon}</span>
                       <label className="text-[8px] font-black uppercase tracking-widest text-slate-400 mb-1 block group-hover:text-primary-600">{item.label}</label>
-                      <input type="number" defaultValue="1" className="bg-transparent border-none w-full text-center font-black text-xl text-slate-800 group-hover:text-white focus:ring-0" />
+                      <input 
+                        type="number" 
+                        value={(formData as any)[item.key]} 
+                        onChange={(e) => setFormData({...formData, [item.key]: e.target.value})}
+                        className="bg-transparent border-none w-full text-center font-black text-xl text-slate-800 group-hover:text-white focus:ring-0" 
+                      />
                    </div>
                 ))}
              </div>

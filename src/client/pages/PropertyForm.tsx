@@ -17,7 +17,7 @@ const PropertyForm: React.FC = () => {
     <div className="max-w-5xl mx-auto px-6 py-12 pb-32 animate-fade-in font-sans">
       <div className="mb-16">
         <h2 className="text-5xl font-black text-slate-900 tracking-tighter mb-4">Nueva Propiedad</h2>
-        <p className="text-slate-400 font-bold text-lg max-w-2xl">Completa los detalles maestros para que nuestra IA genere una ficha técnica de nivel arquitectónico.</p>
+        <p className="text-slate-400 font-bold text-lg max-w-2xl">Bienes Raíces <span className="text-primary-600">Ramírez Sandi</span> — Gestión de Activos de Ultra-Lujo</p>
       </div>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -30,16 +30,16 @@ const PropertyForm: React.FC = () => {
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-300 px-2">Tipo de Activo</label>
                 <select className="w-full bg-slate-50 border-none rounded-[24px] px-6 py-5 font-black text-slate-700 focus:ring-8 focus:ring-primary-500/10 transition-all appearance-none cursor-pointer">
-                  <option>Casa Luxury</option>
-                  <option>Penthouse Premium</option>
-                  <option>Terreno Residencial</option>
+                  <option value="Casa Luxury">Casa Luxury</option>
+                  <option value="Penthouse Premium">Penthouse Premium</option>
+                  <option value="Terreno Residencial">Terreno Residencial</option>
                 </select>
               </div>
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-300 px-2">Operación</label>
                 <select className="w-full bg-slate-50 border-none rounded-[24px] px-6 py-5 font-black text-slate-700 focus:ring-8 focus:ring-primary-500/10 transition-all appearance-none cursor-pointer">
-                  <option>Venta Elite</option>
-                  <option>Renta Corporate</option>
+                  <option value="Venta Elite">Venta Elite</option>
+                  <option value="Renta Corporate">Renta Corporate</option>
                 </select>
               </div>
             </div>

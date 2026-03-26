@@ -1,6 +1,8 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Login: React.FC = () => {
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen flex bg-white font-sans overflow-hidden">
       {/* Left: Premium Branding */}
@@ -77,9 +79,13 @@ const Login: React.FC = () => {
                  <a href="#" className="text-primary-600 hover:text-primary-700 transition-colors">Forgot Key?</a>
               </div>
 
-              <button className="w-full bg-slate-900 text-white font-black py-6 rounded-[32px] shadow-2xl shadow-slate-900/20 hover:bg-slate-800 transition-all transform active:scale-[0.96] text-xl tracking-tight">
-                 Enter Agent Portal
-              </button>
+               <button 
+                 type="button"
+                 onClick={() => navigate('/admin')}
+                 className="w-full bg-slate-900 text-white font-black py-6 rounded-[32px] shadow-2xl shadow-slate-900/20 hover:bg-slate-800 transition-all transform active:scale-[0.96] text-xl tracking-tight"
+               >
+                  Enter Agent Portal
+               </button>
            </form>
 
            <div className="mt-24 pt-12 border-t border-slate-50 flex justify-between opacity-20 grayscale scale-90 gap-10">

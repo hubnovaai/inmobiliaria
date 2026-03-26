@@ -9,6 +9,24 @@ import ResponsiveNav from './components/ResponsiveNav';
 import PropertyWizard from './pages/PropertyWizard';
 
 import PropertyDetails from './pages/PropertyDetails';
+import { useEffect } from 'react';
+
+const ScrollToHash = () => {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const element = document.getElementById(hash.replace('#', ''));
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [hash]);
+
+  return null;
+};
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
@@ -22,6 +40,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const App: React.FC = () => {
   return (
     <Router>
+      <ScrollToHash />
       <Layout>
           <Routes>
             {/* Rutas Públicas */}
