@@ -35,36 +35,36 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // ─── ARCHIVOS ESTÁTICOS ───────────────────────────────────────────────────────
-app.use(express.static(path.join(__dirname, '..', 'public')));
+// Servimos la carpeta public/dist donde Vite deposita el build
+app.use(express.static(path.join(__dirname, '..', 'public', 'dist')));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 app.use('/outputs', express.static(path.join(__dirname, '..', 'outputs')));
 
-// ─── MOTOR DE PLANTILLAS ──────────────────────────────────────────────────────
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, '..', 'views'));
-
-// ─── RUTAS ────────────────────────────────────────────────────────────────────
-app.use('/', indexRouter);
-app.use('/propiedad', propertyRouter);
-app.use('/admin', adminRouter);
-
 // ─── HEALTH CHECK ─────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', version: process.env.npm_package_version || '1.0.0', uptime: process.uptime() });
+  res.json({ status: 'ok', version: '2.1.0-premium', uptime: process.uptime() });
 });
 
-// ─── 404 ──────────────────────────────────────────────────────────────────────
-app.use((_req, res) => {
-  res.status(404).render('error', { title: 'Página no encontrada', message: 'La ruta que buscas no existe.', code: 404 });
+// ─── RUTAS DE API ─────────────────────────────────────────────────────────────
+app.use('/api', indexRouter);
+app.use('/api/propiedad', propertyRouter);
+app.use('/api/admin', adminRouter);
+
+// ─── SPA FALLBACK ─────────────────────────────────────────────────────────────
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/outputs')) {
+    return next();
+  }
+  res.sendFile(path.join(__dirname, '..', 'public', 'dist', 'index.html'));
 });
 
-// ─── MANEJO DE ERRORES ────────────────────────────────────────────────────────
+// ─── MANEJO DE ERRORES (JSON) ─────────────────────────────────────────────────
 app.use((err, _req, res, _next) => {
-  console.error('[ERROR]', err.stack);
+  console.error('[API ERROR]', err.stack);
   const status = err.status || 500;
-  res.status(status).render('error', {
-    title: 'Error del servidor',
-    message: process.env.NODE_ENV === 'production' ? 'Algo salió mal. Intenta de nuevo.' : err.message,
+  res.status(status).json({
+    success: false,
+    error: process.env.NODE_ENV === 'production' ? 'Internal Server Error' : err.message,
     code: status,
   });
 });

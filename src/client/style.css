@@ -1,23 +1,43 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;600;700;800;900&display=swap');
+
 @theme {
-  --font-interface: "Inter", sans-serif;
-  --color-primary-50: #f0f9ff;
-  --color-primary-100: #e0f2fe;
-  --color-primary-500: #0ea5e9;
-  --color-primary-600: #0284c7;
-  --color-primary-700: #0369a1;
+  --font-interface: "Outfit", sans-serif;
+  --font-sans: "Outfit", sans-serif;
+
+  --color-primary-50:  #fffdf5;
+  --color-primary-400: #fbbf24;
+  --color-primary-500: #f59e0b;
+  --color-primary-600: #D4AF37; /* Oro Clásico */
+  --color-primary-700: #b48c2d;
+  
+  --color-slate-950: #0a0a0a;
 }
 
 @utility glass {
-  background-color: rgb(255 255 255 / 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.2);
-  box-shadow: var(--shadow-xl);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
+
+@source "../../index.html";
+@source "../../src";
 
 body {
   font-family: var(--font-interface);
-  background-color: var(--color-slate-50);
-  color: var(--color-slate-900);
+  background-color: #ffffff;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
