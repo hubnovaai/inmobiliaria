@@ -1,0 +1,340 @@
+<%- include('../partials/head', { title }) %>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="form-page">
+
+        <div class="form-page__header">
+          <h1 class="form-page__title">Nueva Propiedad</h1>
+          <p class="form-page__subtitle">Completa los datos y la IA generará tu ficha profesional</p>
+        </div>
+
+        <% if (errors && errors.length > 0) { %>
+        <div class="alert alert--error">
+          <strong>Por favor corrige los siguientes errores:</strong>
+          <ul>
+            <% errors.forEach(e => { %>
+              <li><%= e.msg %></li>
+            <% }) %>
+          </ul>
+        </div>
+        <% } %>
+
+        <form
+          class="property-form"
+          action="/propiedad/procesar"
+          method="POST"
+          enctype="multipart/form-data"
+          id="propertyForm"
+          novalidate
+        >
+
+          <!-- ─── SECCIÓN 1: TIPO Y OPERACIÓN ─────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">1</span> Tipo de Propiedad
+            </legend>
+
+            <div class="form-row form-row--2">
+
+              <div class="form-group">
+                <label class="form-label" for="tipo_propiedad">Tipo de propiedad <span class="required">*</span></label>
+                <select id="tipo_propiedad" name="tipo_propiedad" class="form-select" required>
+                  <option value="" disabled <%= !formData.tipo_propiedad ? 'selected' : '' %>>Selecciona...</option>
+                  <% [
+                    'Casa', 'Departamento', 'Local Comercial', 'Oficina',
+                    'Terreno', 'Bodega / Nave Industrial', 'Casa de Campo',
+                    'Penthouse', 'Villa', 'Edificio'
+                  ].forEach(t => { %>
+                    <option value="<%= t %>" <%= formData.tipo_propiedad === t ? 'selected' : '' %>><%= t %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Operación <span class="required">*</span></label>
+                <div class="radio-group">
+                  <label class="radio-card <%= formData.operacion === 'venta' ? 'radio-card--active' : '' %>">
+                    <input type="radio" name="operacion" value="venta" <%= formData.operacion === 'venta' || !formData.operacion ? 'checked' : '' %> required>
+                    <span class="radio-card__icon">💰</span>
+                    <span class="radio-card__label">Venta</span>
+                  </label>
+                  <label class="radio-card <%= formData.operacion === 'renta' ? 'radio-card--active' : '' %>">
+                    <input type="radio" name="operacion" value="renta" <%= formData.operacion === 'renta' ? 'checked' : '' %> required>
+                    <span class="radio-card__icon">🔑</span>
+                    <span class="radio-card__label">Renta</span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+          </fieldset>
+
+          <!-- ─── SECCIÓN 2: UBICACIÓN Y PRECIO ────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">2</span> Ubicación y Precio
+            </legend>
+
+            <div class="form-row form-row--2">
+              <div class="form-group form-group--full">
+                <label class="form-label" for="ubicacion">Ubicación <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="ubicacion"
+                  name="ubicacion"
+                  class="form-input"
+                  placeholder="Ej: Colonia Polanco, Miguel Hidalgo, CDMX"
+                  value="<%= formData.ubicacion || '' %>"
+                  required
+                >
+                <span class="form-hint">Colonia, Alcaldía/Municipio, Estado</span>
+              </div>
+            </div>
+
+            <div class="form-row form-row--2">
+              <div class="form-group">
+                <label class="form-label" for="precio">Precio (MXN) <span class="required">*</span></label>
+                <div class="input-group">
+                  <span class="input-group__prefix">$</span>
+                  <input
+                    type="number"
+                    id="precio"
+                    name="precio"
+                    class="form-input"
+                    placeholder="3500000"
+                    value="<%= formData.precio || '' %>"
+                    min="0"
+                    required
+                  >
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="precio_display">Precio visible</label>
+                <input
+                  type="text"
+                  id="precio_display"
+                  class="form-input form-input--readonly"
+                  placeholder="Se calcula automáticamente"
+                  readonly
+                >
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ─── SECCIÓN 3: CARACTERÍSTICAS ───────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">3</span> Características
+            </legend>
+
+            <div class="form-row form-row--4">
+
+              <div class="form-group">
+                <label class="form-label" for="recamaras">Recámaras <span class="required">*</span></label>
+                <div class="counter-input">
+                  <button type="button" class="counter-btn" data-action="dec" data-target="recamaras">−</button>
+                  <input type="number" id="recamaras" name="recamaras" class="form-input counter-value"
+                    value="<%= formData.recamaras || 3 %>" min="0" max="20" required>
+                  <button type="button" class="counter-btn" data-action="inc" data-target="recamaras">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="banos">Baños <span class="required">*</span></label>
+                <div class="counter-input">
+                  <button type="button" class="counter-btn" data-action="dec" data-target="banos">−</button>
+                  <input type="number" id="banos" name="banos" class="form-input counter-value"
+                    value="<%= formData.banos || 2 %>" min="0" max="20" required>
+                  <button type="button" class="counter-btn" data-action="inc" data-target="banos">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="estacionamientos">Estacionamientos</label>
+                <div class="counter-input">
+                  <button type="button" class="counter-btn" data-action="dec" data-target="estacionamientos">−</button>
+                  <input type="number" id="estacionamientos" name="estacionamientos" class="form-input counter-value"
+                    value="<%= formData.estacionamientos || 1 %>" min="0" max="20">
+                  <button type="button" class="counter-btn" data-action="inc" data-target="estacionamientos">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <!-- placeholder para alinear grid -->
+              </div>
+
+            </div>
+
+            <div class="form-row form-row--2">
+              <div class="form-group">
+                <label class="form-label" for="metros_terreno">M² Terreno</label>
+                <div class="input-group">
+                  <input type="number" id="metros_terreno" name="metros_terreno" class="form-input"
+                    placeholder="250" value="<%= formData.metros_terreno || '' %>" min="0">
+                  <span class="input-group__suffix">m²</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="metros_construccion">M² Construcción</label>
+                <div class="input-group">
+                  <input type="number" id="metros_construccion" name="metros_construccion" class="form-input"
+                    placeholder="180" value="<%= formData.metros_construccion || '' %>" min="0">
+                  <span class="input-group__suffix">m²</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ─── SECCIÓN 4: AMENIDADES ─────────────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">4</span> Amenidades
+            </legend>
+
+            <div class="amenities-grid">
+              <% const amenidadesOpciones = [
+                { value: 'Alberca', icon: '🏊' },
+                { value: 'Jardín', icon: '🌳' },
+                { value: 'Terraza', icon: '🌅' },
+                { value: 'Cuarto de servicio', icon: '🛏' },
+                { value: 'Roof garden', icon: '🌿' },
+                { value: 'Gym', icon: '💪' },
+                { value: 'Salón de fiestas', icon: '🎉' },
+                { value: 'Vigilancia 24h', icon: '🔒' },
+                { value: 'Circuito cerrado', icon: '📷' },
+                { value: 'Elevador', icon: '🛗' },
+                { value: 'Bodega', icon: '📦' },
+                { value: 'Cisterna', icon: '💧' },
+                { value: 'Paneles solares', icon: '☀️' },
+                { value: 'Aire acondicionado', icon: '❄️' },
+                { value: 'Calefacción', icon: '🔥' },
+                { value: 'Pet friendly', icon: '🐾' },
+              ];
+              const selectedAmenidades = Array.isArray(formData.amenidades) ? formData.amenidades : (formData.amenidades ? [formData.amenidades] : []);
+              amenidadesOpciones.forEach(a => { %>
+                <label class="amenity-check <%= selectedAmenidades.includes(a.value) ? 'amenity-check--active' : '' %>">
+                  <input type="checkbox" name="amenidades" value="<%= a.value %>"
+                    <%= selectedAmenidades.includes(a.value) ? 'checked' : '' %>>
+                  <span class="amenity-check__icon"><%= a.icon %></span>
+                  <span class="amenity-check__label"><%= a.value %></span>
+                </label>
+              <% }) %>
+            </div>
+          </fieldset>
+
+          <!-- ─── SECCIÓN 5: NOTAS ADICIONALES ─────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">5</span> Notas para la IA
+            </legend>
+
+            <div class="form-group">
+              <label class="form-label" for="descripcion_extra">Información adicional</label>
+              <textarea
+                id="descripcion_extra"
+                name="descripcion_extra"
+                class="form-textarea"
+                rows="3"
+                placeholder="Ej: Vista al parque, recién remodelada, cerca del metro, excelente iluminación natural..."
+              ><%= formData.descripcion_extra || '' %></textarea>
+              <span class="form-hint">Esta información ayuda a la IA a generar una mejor descripción</span>
+            </div>
+          </fieldset>
+
+          <!-- ─── SECCIÓN 6: DATOS DEL AGENTE ──────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">6</span> Datos del Agente
+            </legend>
+
+            <div class="form-row form-row--2">
+              <div class="form-group">
+                <label class="form-label" for="nombre_agente">Nombre del agente <span class="required">*</span></label>
+                <input type="text" id="nombre_agente" name="nombre_agente" class="form-input"
+                  placeholder="Lic. María González" value="<%= formData.nombre_agente || '' %>" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="telefono_agente">Teléfono / WhatsApp <span class="required">*</span></label>
+                <input type="tel" id="telefono_agente" name="telefono_agente" class="form-input"
+                  placeholder="+52 55 1234 5678" value="<%= formData.telefono_agente || '' %>" required>
+              </div>
+            </div>
+
+            <div class="form-row form-row--2">
+              <div class="form-group">
+                <label class="form-label" for="email_agente">Email</label>
+                <input type="email" id="email_agente" name="email_agente" class="form-input"
+                  placeholder="agente@inmobiliaria.com" value="<%= formData.email_agente || '' %>">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="agencia_agente">Nombre de la agencia</label>
+                <input type="text" id="agencia_agente" name="agencia_agente" class="form-input"
+                  placeholder="Inmobiliaria Premium MX" value="<%= formData.agencia_agente || '' %>">
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ─── SECCIÓN 7: IMÁGENES ───────────────────────────────────── -->
+          <fieldset class="form-section">
+            <legend class="form-section__title">
+              <span class="section-num">7</span> Imágenes
+            </legend>
+
+            <div class="form-group">
+              <label class="form-label" for="imagen_portada">
+                Imagen de portada <span class="required">*</span>
+              </label>
+              <div class="file-drop" id="dropPortada">
+                <input type="file" id="imagen_portada" name="imagen_portada"
+                  class="file-drop__input" accept="image/jpeg,image/png,image/webp" required>
+                <div class="file-drop__content" id="portadaPreview">
+                  <span class="file-drop__icon">📸</span>
+                  <span class="file-drop__text">Arrastra tu imagen o <strong>haz clic aquí</strong></span>
+                  <span class="file-drop__hint">JPG, PNG o WebP • Máx 15 MB • Recomendado 1280×720</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="imagenes_extra">
+                Imágenes adicionales <span class="form-label--optional">(hasta 9)</span>
+              </label>
+              <div class="file-drop file-drop--multi" id="dropExtra">
+                <input type="file" id="imagenes_extra" name="imagenes_extra"
+                  class="file-drop__input" accept="image/jpeg,image/png,image/webp" multiple>
+                <div class="file-drop__content" id="extraPreview">
+                  <span class="file-drop__icon">🖼️</span>
+                  <span class="file-drop__text">Agrega más fotos de la propiedad</span>
+                  <span class="file-drop__hint">Sala, comedor, recámaras, baños, exteriores</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ─── SUBMIT ──────────────────────────────────────────────── -->
+          <div class="form-submit">
+            <button type="submit" class="btn btn--primary btn--xl" id="submitBtn">
+              <span class="btn-text">✨ Generar Ficha con IA</span>
+              <span class="btn-loading" hidden>
+                <span class="spinner"></span> Generando...
+              </span>
+            </button>
+            <p class="form-submit__note">La IA generará la descripción en ~10 segundos</p>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/app.js"></script>
+</body>
+</html>

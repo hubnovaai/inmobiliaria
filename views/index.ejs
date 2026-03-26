@@ -1,0 +1,41 @@
+<%- include('partials/head', { title }) %>
+<body>
+  <%- include('partials/navbar') %>
+
+  <main class="main-content">
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <span class="badge">🚀 Beta — Gratis para agentes</span>
+          <h1 class="hero__title">Fichas inmobiliarias<br><span class="gradient-text">profesionales en segundos</span></h1>
+          <p class="hero__subtitle">Sube tus fotos, llena el formulario y obtén descripción con IA, copy para Instagram y ficha PDF lista para compartir.</p>
+          <div class="hero__cta">
+            <a href="/propiedad/nueva" class="btn btn--primary btn--lg">Crear mi ficha ahora</a>
+            <span class="hero__note">Sin registro • Sin tarjeta</span>
+          </div>
+        </div>
+        <div class="hero__visual">
+          <div class="feature-card">
+            <div class="feature-card__icon">✍️</div>
+            <h3>Descripción con IA</h3>
+            <p>GPT genera tu texto profesional al instante</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">📸</div>
+            <h3>Copy para Instagram</h3>
+            <p>Posts listos con emojis y hashtags</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">📄</div>
+            <h3>Ficha PDF</h3>
+            <p>Descargable y lista para enviar por WhatsApp</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="/js/app.js"></script>
+</body>
+</html>

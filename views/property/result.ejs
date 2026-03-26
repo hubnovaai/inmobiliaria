@@ -1,0 +1,98 @@
+<%- include('../partials/head', { title }) %>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="result-page">
+
+        <div class="result-page__header">
+          <div class="result-badge">✅ Ficha generada</div>
+          <h1 class="result-page__title"><%= property.tipo_propiedad %> en <%= property.operacion %></h1>
+          <p class="result-page__location">📍 <%= property.ubicacion %></p>
+        </div>
+
+        <div class="result-grid">
+
+          <!-- ─── COLUMNA IZQUIERDA: Imagen + datos ─────────────────── -->
+          <div class="result-col result-col--main">
+
+            <div class="result-card">
+              <img src="<%= portadaUrl %>" alt="Portada" class="result-image">
+              <div class="result-card__body">
+                <div class="property-price">$<%= Number(property.precio.replace(/,/g,'')).toLocaleString('es-MX') %> MXN</div>
+                <div class="property-specs">
+                  <div class="spec"><span class="spec-icon">🛏</span><span><%= property.recamaras %> rec.</span></div>
+                  <div class="spec"><span class="spec-icon">🚿</span><span><%= property.banos %> baños</span></div>
+                  <div class="spec"><span class="spec-icon">🚗</span><span><%= property.estacionamientos %> est.</span></div>
+                  <% if (property.metros_construccion !== 'N/A') { %>
+                  <div class="spec"><span class="spec-icon">📐</span><span><%= property.metros_construccion %> m²</span></div>
+                  <% } %>
+                </div>
+
+                <% if (property.amenidades.length > 0) { %>
+                <div class="amenities-list">
+                  <% property.amenidades.forEach(a => { %><span class="amenity-tag"><%= a %></span><% }) %>
+                </div>
+                <% } %>
+
+                <div class="agent-card">
+                  <div class="agent-card__info">
+                    <strong><%= agente.nombre %></strong>
+                    <span><%= agente.telefono %></span>
+                    <% if (agente.email) { %><span><%= agente.email %></span><% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ─── COLUMNA DERECHA: Contenido IA ────────────────────── -->
+          <div class="result-col result-col--ai">
+
+            <!-- Puntos clave -->
+            <div class="ai-card">
+              <h3 class="ai-card__title">⚡ Puntos Clave</h3>
+              <ul class="key-points">
+                <% ai.puntos_clave.forEach(p => { %>
+                  <li class="key-points__item"><%= p %></li>
+                <% }) %>
+              </ul>
+            </div>
+
+            <!-- Descripción profesional -->
+            <div class="ai-card">
+              <div class="ai-card__header">
+                <h3 class="ai-card__title">📝 Descripción Profesional</h3>
+                <button class="btn-copy" data-copy="descripcion" title="Copiar">📋</button>
+              </div>
+              <p class="ai-text" id="descripcion"><%= ai.descripcion %></p>
+            </div>
+
+            <!-- Copy Instagram -->
+            <div class="ai-card ai-card--instagram">
+              <div class="ai-card__header">
+                <h3 class="ai-card__title">📱 Copy para Instagram</h3>
+                <button class="btn-copy" data-copy="instagram" title="Copiar">📋</button>
+              </div>
+              <pre class="ai-text ai-text--instagram" id="instagram"><%= ai.instagram %></pre>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ─── ACCIONES ──────────────────────────────────────────────── -->
+        <div class="result-actions">
+          <a href="/propiedad/nueva" class="btn btn--secondary">← Nueva propiedad</a>
+          <button class="btn btn--primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/app.js"></script>
+</body>
+</html>
