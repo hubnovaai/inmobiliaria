@@ -68,9 +68,19 @@ app.use((err, _req, res, _next) => {
 });
 
 // ─── ARRANQUE ─────────────────────────────────────────────────────────────────
-app.listen(PORT, '0.0.0.0', () => {
+const pool = require('./db');
+
+app.listen(PORT, '0.0.0.0', async () => {
   console.log(`✅ ListaPro corriendo en http://0.0.0.0:${PORT}`);
   console.log(`   Entorno: ${process.env.NODE_ENV || 'development'}`);
+  
+  try {
+    const client = await pool.connect();
+    console.log('📦 Conectado a la base de datos PostgreSQL exitosamente.');
+    client.release();
+  } catch (err) {
+    console.error('❌ Error al conectar a PostgreSQL:', err.message);
+  }
 });
 
 module.exports = app;
