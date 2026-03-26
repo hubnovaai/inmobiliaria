@@ -10,6 +10,7 @@ const compression = require('compression');
 
 const indexRouter    = require('./routes/index');
 const propertyRouter = require('./routes/property');
+const adminRouter    = require('./routes/admin');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -45,6 +46,7 @@ app.set('views', path.join(__dirname, '..', 'views'));
 // ─── RUTAS ────────────────────────────────────────────────────────────────────
 app.use('/', indexRouter);
 app.use('/propiedad', propertyRouter);
+app.use('/admin', adminRouter);
 
 // ─── HEALTH CHECK ─────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {

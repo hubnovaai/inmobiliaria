@@ -7,5 +7,10 @@
   <meta name="description" content="SaaS para agentes inmobiliarios en México">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <% if (process.env.NODE_ENV === 'development') { %>
+    <script type="module" src="http://localhost:5173/@vite/client"></script>
+    <link rel="stylesheet" href="http://localhost:5173/src/client/style.css">
+  <% } else { %>
+    <link rel="stylesheet" href="/dist/main.css">
+  <% } %>
 </head>
