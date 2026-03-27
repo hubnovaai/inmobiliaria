@@ -11,35 +11,36 @@ const MODEL  = process.env.OPENAI_MODEL || 'gpt-4o-mini';
  * @returns {Promise<{descripcion: string, instagram: string, puntos_clave: string[]}>}
  */
 async function generatePropertyContent(data) {
-  const amenidadesStr = data.amenidades.length
+  const amenidadesStr = data.amenidades && data.amenidades.length
     ? data.amenidades.join(', ')
     : 'Sin amenidades adicionales especificadas';
 
-  const systemPrompt = `Eres un copywriter especialista en bienes raíces.
-Tu trabajo es crear textos profesionales, atractivos y orientados a la venta para agencias inmobiliarias.
-Sé conciso, persuasivo y destaca los beneficios.
+  const systemPrompt = `Eres un copywriter especialista en bienes raíces de ultra-lujo en Costa Rica.
+Tu trabajo es crear textos profesionales, atractivos y orientados a la venta para la firma "Ramírez Sandi Bienes Raíces".
+Sé sofisticado, persuasivo y destaca que son activos de autor.
 Responde SIEMPRE en formato JSON válido con las claves: descripcion, instagram, puntos_clave.`;
 
   const userPrompt = `Genera el contenido de marketing para esta propiedad:
 
 DATOS:
 - Tipo: ${data.tipo_propiedad} en ${data.operacion}
-- Ubicación: ${data.ubicacion}, ${data.ciudad_estado}
-- Precio USD: $${data.precio_usd}
-- Precio CRC: ₡${data.precio_crc || 'No especificado'}
-- Recámaras: ${data.recamaras}
+- Ubicación: ${data.distrito}, ${data.canton}, ${data.provincia}, Costa Rica
+- Precio USD: $${data.precio_usd || 'Consultar'}
+- Precio CRC: ₡${data.precio_crc || 'Consultar'}
+- Habitaciones: ${data.habitaciones}
 - Baños: ${data.banos}
-- M² terreno: ${data.metros_terreno}
-- M² construcción: ${data.metros_construccion}
-- Estacionamientos: ${data.estacionamientos}
+- Niveles: ${data.niveles}
+- Área construcción: ${data.area_construccion} m²
+- Área terreno: ${data.area_terreno} m²
+- Parqueos: ${data.parqueos}
 - Amenidades: ${amenidadesStr}
-- Perfil del Agente: ${data.descripcion_extra}
+- Descripción del Agente: ${data.descripcion_extra}
 - Nombre Agente: ${data.nombre_agente}
 
 ENTREGA:
-1. "descripcion": Descripción profesional (150-200 palabras) para portal inmobiliario. Destaca características únicas y finaliza nombrando al agente y su experiencia.
-2. "instagram": Copy para post de Instagram (máx 150 palabras). Usa emojis, llamadas a la acción directas hacia el agente y hashtags relevantes de bienes raíces en México (#BienesRaices #Inmobiliaria #${data.ciudad_estado.split(',')[0].replace(/\s+/g, '')} #Mexico).
-3. "puntos_clave": Array de 5 bullets relámpago (máx 8 palabras c/u) para un escaneo rápido del comprador.
+1. "descripcion": Descripción profesional (150-200 palabras) para portal inmobiliario. Enfócate en la exclusividad y el estilo de vida. Menciona a ${data.nombre_agente} como el experto a cargo.
+2. "instagram": Copy para post de Instagram (máx 150 palabras). Usa emojis elegantes, llamadas a la acción directas y hashtags como #BienesRaices #Lujo #Costa Rica #RealEstateCR #RamirezSandi #${data.provincia.replace(/\s+/g, '')}.
+3. "puntos_clave": Array de 5 bullets relámpago (máx 8 palabras c/u) que resalten lo más impresionante.
 
 Responde SOLO con el JSON, sin codificación markdown adicional.`;
 
@@ -50,7 +51,7 @@ Responde SOLO con el JSON, sin codificación markdown adicional.`;
         { role: 'system', content: systemPrompt },
         { role: 'user',   content: userPrompt },
       ],
-      temperature: 0.75,
+      temperature: 0.7,
       max_tokens:  900,
       response_format: { type: 'json_object' },
     });
@@ -68,14 +69,14 @@ Responde SOLO con el JSON, sin codificación markdown adicional.`;
     console.error('[OPENAI ERROR]', err.message);
     // Fallback si falla la API
     return {
-      descripcion:  `${data.tipo_propiedad} en ${data.operacion} ubicado en ${data.ubicacion}, ${data.ciudad_estado}. Precio: $${data.precio_usd} USD. ${data.recamaras} recámaras. Contacta a ${data.nombre_agente} para conocer tu próximo hogar.`,
-      instagram:    `🏠 ${data.tipo_propiedad} en ${data.operacion}\n📍 ${data.ubicacion}\n💰 $${data.precio_usd} USD\n🛏 ${data.recamaras} rec. | 🚿 ${data.banos} baños\n📞 Contáctanos: ${data.telefono_agente}\n#BienesRaices #Inmobiliaria #Mexico`,
+      descripcion:  `${data.tipo_propiedad} en ${data.operacion} ubicado en ${data.distrito}, ${data.canton}. Una oportunidad exclusiva de inversión patrimonial presentada por ${data.nombre_agente}.`,
+      instagram:    `🏠 ${data.tipo_propiedad} en ${data.operacion}\n📍 ${data.distrito}, ${data.canton}\n💰 $${data.precio_usd} USD\n🛏 ${data.habitaciones} hab. | 🚿 ${data.banos} baños\n📞 Contáctenos: ${data.telefono_agente}\n#BienesRaices #Lujo #Costa Rica #RamirezSandi`,
       puntos_clave: [
-        `${data.recamaras} recámaras y ${data.banos} baños`,
-        `${data.metros_terreno} m² de terreno`,
-        `${data.estacionamientos} estacionamientos`,
-        `Ubicado en ${data.ciudad_estado}`,
-        `Precio: $${data.precio_usd} USD`,
+        `${data.habitaciones} habitaciones amplias`,
+        `${data.area_construccion} m² de construcción de lujo`,
+        `${data.parqueos} espacios de parqueo`,
+        `${data.distrito}, ${data.canton}`,
+        `Precio exclusivo: $${data.precio_usd} USD`,
       ],
     };
   }

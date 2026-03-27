@@ -16,17 +16,25 @@ async function initDB() {
     await client.query(schemaSql);
     console.log('✅ Esquema verificado/creado con éxito.');
 
-    // Insertar un administrador por defecto si la tabla está vacía
-    const { rows } = await client.query('SELECT count(*) FROM users');
-    if (parseInt(rows[0].count) === 0) {
-      const defaultPassword = 'admin';
-      const hash = await bcrypt.hash(defaultPassword, 10);
-      await client.query(
-        'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)',
-        ['Admin Principal', 'admin@listapro.com', hash, 'admin']
-      );
-      console.log('👤 Usuario Default Creado -> Email: admin@listapro.com | Pass: admin');
-    }
+    // ── Seed: Administrador Principal ───────────────────────────────────────
+    const adminHash = await bcrypt.hash('Admin2025!', 10);
+    await client.query(
+      `INSERT INTO users (name, email, password_hash, role, phone)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (email) DO NOTHING`,
+      ['Carlos Ramírez Sandi', 'admin@ramirezsandi.com', adminHash, 'admin', '+506 8000-0001']
+    );
+    console.log('👑 Admin -> admin@ramirezsandi.com | Pass: Admin2025!');
+
+    // ── Seed: Agente Inmobiliario ────────────────────────────────────────────
+    const agentHash = await bcrypt.hash('Agente2025!', 10);
+    await client.query(
+      `INSERT INTO users (name, email, password_hash, role, phone)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (email) DO NOTHING`,
+      ['María González', 'agente@ramirezsandi.com', agentHash, 'agent', '+506 8000-0002']
+    );
+    console.log('🏷️  Agente -> agente@ramirezsandi.com | Pass: Agente2025!');
 
     client.release();
     console.log('🎉 Base de datos configurada correctamente.');

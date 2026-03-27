@@ -10,6 +10,7 @@ const upload          = require('../middlewares/upload');
 const openaiService   = require('../services/openai');
 const imageProcessor  = require('../services/imageProcessor');
 const pdfService      = require('../services/pdfService');
+const db              = require('../db');
 const fs              = require('fs');
 
 // ─── VALIDACIONES ─────────────────────────────────────────────────────────────
@@ -24,32 +25,26 @@ const propertyValidations = [
 ];
 
 // ─── GET /propiedad/lista ───────────────────────────────────────────────────
-router.get('/lista', (req, res) => {
-  const outputsDir = path.join(__dirname, '..', '..', 'outputs');
-  if (!fs.existsSync(outputsDir)) return res.json([]);
-  
-  const files = fs.readdirSync(outputsDir).filter(f => f.endsWith('.json'));
-  const list = files.map(file => {
-    try {
-      const data = JSON.parse(fs.readFileSync(path.join(outputsDir, file), 'utf8'));
-      return {
-        id: file.replace('.json', ''),
-        ...data.property,
-        portada: data.portadaPath,
-        ai: data.ai
-      };
-    } catch (e) { return null; }
-  }).filter(Boolean);
-  res.json(list);
+router.get('/lista', async (req, res) => {
+  try {
+    const { rows } = await db.query('SELECT * FROM properties WHERE status = $1 ORDER BY created_at DESC', ['ACTIVA']);
+    res.json(rows);
+  } catch (err) {
+    console.error('[LIST ERROR]', err);
+    res.status(500).json({ success: false, message: 'Error recuperando activos' });
+  }
 });
 
 // ─── GET /propiedad/detalle/:id ──────────────────────────────────────────────
-router.get('/detalle/:id', (req, res) => {
-  const filePath = path.join(__dirname, '..', '..', 'outputs', `${req.params.id}.json`);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ success: false, message: 'No encontrado' });
-  
-  const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  res.json(data);
+router.get('/detalle/:id', async (req, res) => {
+  try {
+    const { rows } = await db.query('SELECT * FROM properties WHERE id = $1', [req.params.id]);
+    if (rows.length === 0) return res.status(404).json({ success: false, message: 'No encontrado' });
+    res.json(rows[0]);
+  } catch (err) {
+    console.error('[DETAIL ERROR]', err);
+    res.status(500).json({ success: false, message: 'Error recuperando detalle' });
+  }
 });
 
 // ─── POST /propiedad/procesar ─────────────────────────────────────────────────
@@ -102,20 +97,43 @@ router.post(
         amenidades: Array.isArray(amenidades) ? amenidades : (amenidades ? amenidades.split(',') : []),
         descripcion_extra: descripcion_extra || '',
         status: 'ACTIVA',
-        nombre_agente: nombre_agente || 'Ramírez Sandi Bot',
+        nombre_agente: nombre_agente || 'Ramirez Sandi Bot',
         telefono_agente: telefono_agente || '+506 8000-0000',
         email_agente: email_agente || 'info@ramirezsandi.com'
       };
 
       const aiContent = await openaiService.generatePropertyContent(propertyData);
 
+      // Guardar en DB (o Mock)
+      await db.query(`
+        INSERT INTO properties (
+          id, tipo_propiedad, operacion, idioma, provincia, canton, distrito,
+          direccion, precio_usd, precio_crc, currency, habitaciones, banos,
+          niveles, parqueos, area_construccion, area_terreno, has_patio,
+          has_jardin, amenidades, descripcion_extra, status, portada_url,
+          extra_photos, nombre_agente, telefono_agente, email_agente
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)
+      `, [
+        jobId, propertyData.tipo_propiedad, propertyData.operacion, propertyData.idioma,
+        propertyData.provincia, propertyData.canton, propertyData.distrito,
+        propertyData.direccion, propertyData.precio_usd, propertyData.precio_crc,
+        propertyData.currency, propertyData.habitaciones, propertyData.banos,
+        propertyData.niveles, propertyData.parqueos, propertyData.area_construccion,
+        propertyData.area_terreno, propertyData.has_patio, propertyData.has_jardin,
+        JSON.stringify(propertyData.amenidades), propertyData.descripcion_extra,
+        propertyData.status, `/outputs/${path.basename(portadaPath)}`,
+        JSON.stringify(extraPhotos), propertyData.nombre_agente,
+        propertyData.telefono_agente, propertyData.email_agente
+      ]);
+
+      // Seguimos guardando el JSON por compatibilidad legada y backup rápido
       const jsonSavePath = path.join(__dirname, '..', '..', 'outputs', `${jobId}.json`);
       fs.writeFileSync(jsonSavePath, JSON.stringify({
         property: propertyData,
         ai: aiContent,
         portadaPath: `/outputs/${path.basename(portadaPath)}`,
         extraPhotos,
-        agente: { nombre: nombre_agente, telefono: telefono_agente, email: email_agente }
+        agente: { nombre: propertyData.nombre_agente, telefono: propertyData.telefono_agente, email: propertyData.email_agente }
       }, null, 2));
 
       res.json({

@@ -13,48 +13,71 @@ interface PropertyCardProps {
 
 const PropertyCard: React.FC<PropertyCardProps> = ({ id, title, price, location, image, status, features }) => {
   const navigate = useNavigate();
-  const statusColors = {
-    ACTIVA: 'bg-emerald-500 text-white',
-    PENDIENTE: 'bg-primary-600 text-white',
-    VENDIDA: 'bg-rose-500 text-white',
+  
+  const statusLabels: Record<string, string> = {
+    ACTIVA: 'DISPONIBLE',
+    PENDIENTE: 'EN NEGOCIACIÓN',
+    VENDIDA: 'ADQUIRIDA',
+  };
+
+  const statusColors: Record<string, string> = {
+    ACTIVA: 'bg-primary-500 text-black shadow-[0_0_20px_rgba(212,175,55,0.3)]',
+    PENDIENTE: 'bg-slate-800 text-primary-500 border border-primary-500/20',
+    VENDIDA: 'bg-black text-slate-700 border border-white/5',
   };
 
   return (
-    <div className="glass rounded-[40px] overflow-hidden group hover:shadow-2xl transition-all duration-500 border border-slate-100/50 bg-white/40 mb-2">
-      <div className="relative aspect-[16/10] overflow-hidden">
-        <img src={image} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt={title} />
-        <div className={`absolute top-6 left-6 px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest shadow-xl ${statusColors[status]}`}>
-          {status}
+    <div 
+      className="glass-gold overflow-hidden rounded-[40px] border border-white/5 transition-all duration-700 group relative shadow-3xl bg-black/40 backdrop-blur-3xl hover:border-primary-500/30 cursor-pointer"
+      onClick={() => navigate(`/propiedad/${id || 'test'}`)}
+    >
+      {/* 4K Image Container */}
+      <div className="relative aspect-[4/5] overflow-hidden">
+        <img 
+          src={image || 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?q=80&w=1000&auto=format&fit=crop'} 
+          className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110 grayscale-[20%] group-hover:grayscale-0 filter brightness-90 group-hover:brightness-100"
+          alt={title}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80" />
+        
+        {/* Status Tag */}
+        <div className="absolute top-8 left-8 z-20">
+           <span className={`${statusColors[status] || statusColors.ACTIVA} px-5 py-2 rounded-[14px] text-[9px] font-black uppercase tracking-[0.4em] inline-block backdrop-blur-md`}>
+              {statusLabels[status] || 'DISPONIBLE'}
+           </span>
+        </div>
+
+        {/* Price & Title Overlay */}
+        <div className="absolute bottom-10 inset-x-10 z-20">
+           <h3 className="text-3xl font-black text-white tracking-tighter leading-tight mb-3 group-hover:text-primary-500 transition-colors">{title}</h3>
+           <div className="flex items-baseline gap-3">
+              <span className="text-primary-500 font-black text-3xl tracking-tight font-serif italic">{price}</span>
+              <span className="text-[10px] font-black text-slate-600 uppercase tracking-[0.3em]">Inversión</span>
+           </div>
         </div>
       </div>
-      <div className="p-8">
-        <div className="flex justify-between items-start mb-3">
-          <h3 className="text-2xl font-black text-slate-900 tracking-tight">{title}</h3>
-          <div className="text-right">
-            <span className="text-2xl font-black text-primary-600">${price}</span>
-            <span className="text-[10px] block font-black text-slate-300 uppercase tracking-widest leading-none mt-1">USD</span>
-          </div>
-        </div>
-        <p className="text-slate-400 text-sm font-bold flex items-center gap-2 mb-6">
-          <span className="text-base">📍</span> {location}
-        </p>
-        <div className="flex gap-6 border-t border-slate-50 pt-6 mt-4 text-slate-500 font-bold text-xs uppercase tracking-widest">
-          {features?.map((f, i) => <span key={i} className="flex items-center gap-2">{f}</span>)}
-        </div>
-        <div className="mt-8 flex gap-3">
-          <button 
-            onClick={() => navigate(`/propiedad/${id}`)}
-            className="flex-1 bg-primary-600 text-white font-black py-4 rounded-3xl hover:bg-primary-700 transition-all shadow-xl shadow-primary-500/20 active:scale-[0.97]"
-          >
-            Ver Detalles
-          </button>
-          <button 
-            onClick={() => navigate(`/admin/propiedad/editar/${id}`)}
-            className="p-4 bg-slate-50 rounded-3xl text-slate-400 hover:bg-slate-100 transition-all active:scale-[0.97]"
-          >
-            ✏️
-          </button>
-        </div>
+
+      {/* Details Bar */}
+      <div className="p-10 space-y-8 bg-black/20">
+         <div className="flex justify-between items-center border-b border-white/5 pb-8">
+            <div className="flex gap-8">
+               {features?.map((f, i) => (
+                 <div key={i} className="flex flex-col gap-1">
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-600">Rasgo</span>
+                    <span className="text-[11px] font-black text-white uppercase tracking-wider">{f}</span>
+                 </div>
+               ))}
+            </div>
+         </div>
+         <div className="flex justify-between items-center pt-2">
+            <div className="flex items-center gap-4">
+               <div className="w-10 h-10 rounded-[14px] bg-white/5 border border-white/5 flex items-center justify-center text-lg shadow-2xl">📍</div>
+               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">{location}</span>
+            </div>
+            <button className="text-primary-500 font-black text-[10px] uppercase tracking-[0.5em] hover:text-white transition-all transform group-hover:translate-x-2">
+               Explorar Activo →
+            </button>
+         </div>
       </div>
     </div>
   );
